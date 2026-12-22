@@ -1,4 +1,4 @@
-# oficina
+# Projetos de Marcella
 
 Uma oficina para aprender a criar com IA, do zero, construindo coisas de verdade.
 

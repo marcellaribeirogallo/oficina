@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" role="img" aria-labelledby="titulo">
+  <title id="titulo">Temaki, um temaki misturado com robô</title>
+
+  <!-- Antena -->
+  <g stroke="#2F4F3A" stroke-width="4">
+    <line x1="120" y1="70" x2="120" y2="24"/>
+    <circle cx="120" cy="18" r="9" fill="#FA8072"/>
+  </g>
+
+  <!-- Recheio de salmão -->
+  <g fill="#FA8072" stroke="#2F4F3A" stroke-width="4" stroke-linejoin="round">
+    <rect x="66" y="46" width="30" height="60" transform="rotate(-14 81 76)"/>
+    <rect x="144" y="46" width="30" height="60" transform="rotate(14 159 76)"/>
+  </g>
+
+  <!-- Arroz -->
+  <g fill="#FAF7F0" stroke="#2F4F3A" stroke-width="4">
+    <circle cx="58" cy="100" r="18"/>
+    <circle cx="182" cy="100" r="18"/>
+    <circle cx="88" cy="92" r="20"/>
+    <circle cx="152" cy="92" r="20"/>
+    <circle cx="120" cy="88" r="22"/>
+  </g>
+
+  <!-- Braços -->
+  <g fill="none" stroke="#2F4F3A" stroke-width="6" stroke-linejoin="round">
+    <polyline points="62,150 30,150 30,184"/>
+    <polyline points="178,150 210,150 210,116"/>
+    <path d="M20 200 V186 H40 V200"/>
+    <path d="M200 100 V114 H220 V100"/>
+  </g>
+  <g fill="#FA8072" stroke="#2F4F3A" stroke-width="3">
+    <circle cx="30" cy="150" r="6"/>
+    <circle cx="210" cy="150" r="6"/>
+  </g>
+
+  <!-- Cone de alga -->
+  <polygon points="36,108 204,108 120,268" fill="#2F4F3A" stroke="#2F4F3A" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Rosto de tela -->
+  <rect x="78" y="120" width="84" height="46" fill="#FAF7F0" stroke="#FA8072" stroke-width="4"/>
+  <g fill="#2F4F3A">
+    <rect x="93" y="131" width="11" height="13"/>
+    <rect x="136" y="131" width="11" height="13"/>
+  </g>
+  <polyline points="108,148 108,155 132,155 132,148" fill="none" stroke="#2F4F3A" stroke-width="4"/>
+
+  <!-- Circuitos -->
+  <g fill="none" stroke="#FA8072" stroke-width="3">
+    <polyline points="120,168 120,232"/>
+    <polyline points="120,186 100,186 100,198"/>
+    <polyline points="120,200 138,200 138,210"/>
+  </g>
+  <g fill="#FA8072">
+    <circle cx="100" cy="200" r="4"/>
+    <circle cx="138" cy="212" r="4"/>
+    <circle cx="120" cy="234" r="5"/>
+  </g>
+</svg>

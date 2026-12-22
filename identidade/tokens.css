@@ -1,0 +1,17 @@
+/* Tokens: um nome para cada escolha da identidade. */
+@import url("https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;600&display=swap");
+
+:root {
+  /* Cores */
+  --cor-principal: #FA8072; /* salmão */
+  --cor-texto: #2F4F3A;     /* verde-alga */
+  --cor-fundo: #FAF7F0;     /* branco-arroz */
+
+  /* Letras */
+  --fonte-titulo: "Chakra Petch", sans-serif;
+  --fonte-texto: "Inter", sans-serif;
+
+  /* Clima tecnológico: linhas retas */
+  --borda: 2px solid var(--cor-texto);
+  --canto: 0;
+}

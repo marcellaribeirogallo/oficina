@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Amostra · Projetos de Marcella</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      font-family: var(--fonte-texto);
+      line-height: 1.6;
+    }
+
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    h1, h2 {
+      font-family: var(--fonte-titulo);
+      line-height: 1.15;
+    }
+
+    h1 { font-size: clamp(2.2rem, 7vw, 3.6rem); margin: 0 0 16px; }
+    h2 { margin: 48px 0 16px; }
+
+    .topo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 32px;
+      padding: 32px;
+      border: var(--borda);
+      border-radius: var(--canto);
+    }
+
+    .topo img { width: 200px; }
+    .topo div { flex: 1 1 300px; }
+
+    .cores {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+
+    .cor {
+      padding: 56px 16px 16px;
+      border: var(--borda);
+      border-radius: var(--canto);
+      font-weight: 600;
+    }
+
+    .salmao { background: var(--cor-principal); }
+    .alga { background: var(--cor-texto); color: var(--cor-fundo); }
+    .arroz { background: var(--cor-fundo); }
+
+    button {
+      padding: 12px 24px;
+      background: var(--cor-principal);
+      color: var(--cor-texto);
+      border: var(--borda);
+      border-radius: var(--canto);
+      font: 700 1rem var(--fonte-titulo);
+      cursor: pointer;
+    }
+
+    button:hover, button:focus-visible {
+      background: var(--cor-texto);
+      color: var(--cor-fundo);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topo">
+      <img src="mascote.svg" alt="Temaki, o mascote: um temaki misturado com robô">
+      <div>
+        <h1>Projetos de Marcella</h1>
+        <p>Esta página mostra a identidade do projeto funcionando.</p>
+      </div>
+    </header>
+
+    <h2>Cores</h2>
+    <div class="cores">
+      <div class="cor salmao">Salmão<br>#FA8072</div>
+      <div class="cor alga">Verde-alga<br>#2F4F3A</div>
+      <div class="cor arroz">Branco-arroz<br>#FAF7F0</div>
+    </div>
+
+    <h2>Letras</h2>
+    <p>Os títulos usam Chakra Petch. Os textos usam Inter, como este aqui.</p>
+
+    <h2>Botão</h2>
+    <button type="button">Passe o mouse aqui</button>
+  </main>
+</body>
+</html>
