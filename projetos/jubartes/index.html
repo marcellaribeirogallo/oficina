@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>O salto da jubarte</title>
+  <link rel="stylesheet" href="../../identidade/tokens.css">
+  <style>
+    /* Cores da baleia: a oficina troca estes valores */
+    :root {
+      --baleia-corpo: #4A7A86;
+      --baleia-barriga: #FAF7F0;
+      --baleia-manchas: #FFD56B;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #14251C;
+      color: var(--cor-fundo);
+      font-family: var(--fonte-texto);
+    }
+
+    /* A cena ocupa a tela inteira */
+    .cena { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    header { position: absolute; top: 0; left: 0; padding: 20px 24px; }
+
+    h1 {
+      margin: 0;
+      font: 700 clamp(1.8rem, 5vw, 3rem)/1.1 var(--fonte-titulo);
+    }
+
+    header p { margin: 6px 0 12px; overflow-wrap: anywhere; }
+    .acoes { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    /* O nome da baleia, grandão, na hora do salto */
+    #letreiro {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 12%;
+      margin: 0;
+      font: 700 clamp(2.2rem, 9vw, 5.5rem)/1.1 var(--fonte-titulo);
+      text-align: center;
+      overflow-wrap: anywhere;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .4s;
+    }
+    #letreiro.visivel { opacity: 1; }
+
+    button {
+      padding: 10px 18px;
+      background: var(--cor-principal);
+      color: #14251C;
+      border: 2px solid var(--cor-principal);
+      border-radius: var(--canto);
+      font: 700 1rem var(--fonte-titulo);
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--cor-fundo); }
+    button.leve { background: #14251C; color: var(--cor-fundo); }
+    button.leve:hover { background: var(--cor-fundo); color: #14251C; }
+    :is(button, input, select):focus-visible { outline: 3px solid var(--cor-texto); outline-offset: 3px; }
+    header button:focus-visible { outline-color: var(--cor-fundo); }
+
+    /* Baleia */
+    .corpo { fill: var(--baleia-corpo); }
+    .barriga { fill: var(--baleia-barriga); }
+    .nadadeira { transform-origin: 40px 16px; animation: remar .9s ease-in-out infinite alternate; }
+    @keyframes remar { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+
+    /* Cauda: sobe enquanto as bolhas estão na tela */
+    #cauda { opacity: 0; transform: translateY(170px); transition: transform 1.4s ease-out, opacity .5s; }
+    #cauda.visivel { opacity: 1; transform: none; }
+    .balanca { transform-origin: 0 40px; animation: balancar 2.8s ease-in-out infinite alternate; }
+    @keyframes balancar { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+
+    /* Ondas */
+    .onda { animation: ondular 4s ease-in-out infinite alternate; }
+    @keyframes ondular { from { transform: translateX(-20px); } to { transform: translateX(20px); } }
+
+    /* Bolhas */
+    .bolha { cursor: pointer; outline: none; }
+    .flutua { animation: flutuar 2.4s ease-in-out infinite alternate; }
+    @keyframes flutuar { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
+    .bolha circle { fill: #2B6666; stroke: var(--cor-fundo); stroke-width: 2; }
+    .bolha path { fill: none; stroke: var(--cor-fundo); stroke-width: 3; }
+    .bolha text { fill: var(--cor-fundo); font: 700 12px var(--fonte-titulo); text-anchor: middle; }
+    .bolha:hover circle, .bolha:focus-visible circle { stroke: #FFD56B; stroke-width: 5; }
+    .bolha.aberta circle { fill: var(--cor-principal); }
+    .bolha.aberta text { fill: #14251C; }
+
+    /* Janelas */
+    dialog {
+      width: min(420px, calc(100vw - 32px));
+      max-height: calc(100vh - 32px);
+      padding: 24px;
+      overflow: auto;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      border: 4px solid var(--cor-principal);
+      border-radius: var(--canto);
+      line-height: 1.5;
+    }
+
+    dialog[open] { animation: abrir .3s ease-out; }
+    @keyframes abrir { from { transform: scale(.3); opacity: 0; } }
+    dialog::backdrop { background: rgb(10 20 15 / .75); }
+    dialog h2 { margin: 0 0 8px; font-family: var(--fonte-titulo); line-height: 1.15; }
+    dialog p { margin: 0 0 16px; }
+    dialog a { color: inherit; }
+    .fonte { font-size: .875rem; }
+
+    /* Oficina da baleia */
+    .espelho { display: block; width: 100%; height: 150px; margin-bottom: 16px; background: #246060; }
+    #oficina label { display: block; margin-bottom: 16px; font-weight: 600; }
+    #oficina input, #oficina select {
+      display: block;
+      width: 100%;
+      height: 44px;
+      margin-top: 4px;
+      padding: 8px 12px;
+      background: #FFFFFF;
+      color: #14251C;
+      border: var(--borda);
+      border-radius: var(--canto);
+      font: 1rem var(--fonte-texto);
+    }
+    #oficina input[type="color"] { padding: 4px; cursor: pointer; }
+    .cores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nadadeira, .balanca, .onda, .flutua, dialog[open] { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <svg class="cena" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#14251C"/>
+        <stop offset="1" stop-color="#2F4F3A"/>
+      </linearGradient>
+      <!-- O caminho invisível que a baleia segue -->
+      <path id="caminho" d="M-200 500 C150 500 340 560 400 400 C440 250 540 190 590 330 C630 440 650 600 680 760"/>
+    </defs>
+
+    <!-- Céu, estrelas e sol se pondo -->
+    <rect width="1000" height="600" fill="url(#ceu)"/>
+    <g id="estrelas" fill="#FAF7F0"></g>
+    <circle cx="500" cy="345" r="125" fill="#FA8072"/>
+
+    <!-- Mar de trás -->
+    <polygon class="onda" fill="#246060" points="-40,346 60,338 160,346 260,338 360,346 460,338 560,346 660,338 760,346 860,338 960,346 1040,338 1040,600 -40,600"/>
+
+    <!-- A jubarte, virada para a direita -->
+    <g id="baleia" style="transform: translate(-300px, 500px)" aria-hidden="true">
+      <g id="desenho">
+        <!-- Cauda -->
+        <path class="corpo" d="M-108 0 C-122 -8 -132 -20 -148 -32 C-150 -20 -146 -10 -140 -5 C-148 2 -154 10 -158 18 C-140 16 -124 10 -108 6 Z"/>
+        <!-- Corpo -->
+        <path class="corpo" d="M122 4 C116 -12 90 -24 60 -28 C35 -32 8 -32 -6 -33 C-14 -40 -22 -42 -28 -40 C-28 -32 -36 -25 -48 -22 C-75 -14 -98 -7 -118 -5 L-118 5 C-98 8 -85 13 -70 17 C-45 25 -25 29 -10 30 C15 34 35 34 50 33 C80 31 112 22 122 4 Z"/>
+
+        <!-- Manchas: a oficina mostra só um destes grupos -->
+        <g id="manchas-pintas" style="fill: var(--baleia-manchas)">
+          <circle cx="56" cy="-16" r="6"/><circle cx="36" cy="-6" r="4"/><circle cx="18" cy="-20" r="7"/>
+          <circle cx="0" cy="-4" r="5"/><circle cx="-18" cy="-22" r="5"/><circle cx="-34" cy="-6" r="7"/>
+          <circle cx="-58" cy="-8" r="4"/><circle cx="-60" cy="7" r="4"/><circle cx="-84" cy="0" r="4"/>
+        </g>
+        <g id="manchas-listras" style="fill: none; stroke: var(--baleia-manchas)" stroke-width="6" stroke-linecap="round" display="none">
+          <path d="M52 -22 Q44 -10 48 4 M28 -25 Q20 -12 24 4 M4 -26 Q-4 -12 0 6 M-22 -28 Q-28 -10 -24 8 M-48 -15 Q-52 -4 -48 9 M-72 -9 Q-75 0 -72 8"/>
+        </g>
+        <g id="manchas-estrelas" style="fill: var(--baleia-manchas)" display="none">
+          <path id="estrela" d="M0 -9 L2.6 -3 L9 -2.8 L4 1.4 L5.6 7.6 L0 4 L-5.6 7.6 L-4 1.4 L-9 -2.8 L-2.6 -3 Z" transform="translate(50 -12)"/>
+          <path d="M0 -9 L2.6 -3 L9 -2.8 L4 1.4 L5.6 7.6 L0 4 L-5.6 7.6 L-4 1.4 L-9 -2.8 L-2.6 -3 Z" transform="translate(20 -14)"/>
+          <path d="M0 -9 L2.6 -3 L9 -2.8 L4 1.4 L5.6 7.6 L0 4 L-5.6 7.6 L-4 1.4 L-9 -2.8 L-2.6 -3 Z" transform="translate(-12 -12)"/>
+          <path d="M0 -9 L2.6 -3 L9 -2.8 L4 1.4 L5.6 7.6 L0 4 L-5.6 7.6 L-4 1.4 L-9 -2.8 L-2.6 -3 Z" transform="translate(-42 -4)"/>
+          <path d="M0 -9 L2.6 -3 L9 -2.8 L4 1.4 L5.6 7.6 L0 4 L-5.6 7.6 L-4 1.4 L-9 -2.8 L-2.6 -3 Z" transform="translate(-74 1) scale(.8)"/>
+        </g>
+
+        <!-- Barriga e pregas da garganta -->
+        <path class="barriga" d="M121 6 C112 22 80 31 50 33 C35 34 15 34 -10 30 C-28 28 -42 24 -54 20 C-30 20 -15 14 0 14 C30 10 60 16 92 8 C104 5 114 5 121 6 Z"/>
+        <path d="M110 13 C85 20 55 21 28 20 M102 19 C78 26 48 26 18 24 M86 26 C60 31 34 30 8 28" stroke="#8FA9A8" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <!-- Carocinhos da cabeça -->
+        <g fill="#DDE5DC">
+          <circle cx="108" cy="-6" r="2"/><circle cx="98" cy="-12" r="2"/><circle cx="86" cy="-16" r="2"/>
+        </g>
+        <!-- Olho e nadadeira -->
+        <circle cx="82" cy="1" r="5" fill="#FAF7F0"/>
+        <circle cx="82.5" cy="1" r="3.5" fill="#14251C"/>
+        <circle cx="83.5" cy="0" r="1.2" fill="#FAF7F0"/>
+        <path class="nadadeira barriga" d="M48 14 C42 36 22 64 2 84 C-4 90 -12 88 -10 80 C-4 58 8 32 24 16 Z" stroke="#8FA9A8" stroke-width="1.5"/>
+      </g>
+    </g>
+
+    <!-- A cauda da jubarte, saindo da água -->
+    <g transform="translate(500 355)" aria-hidden="true">
+      <g id="cauda">
+        <g class="balanca">
+          <path class="corpo" d="M-20 50 C-16 10 -12 -30 -8 -52 C-30 -62 -70 -72 -104 -112 C-70 -118 -28 -112 0 -92 C28 -112 70 -118 104 -112 C70 -72 30 -62 8 -52 C12 -30 16 10 20 50 Z"/>
+          <path class="barriga" d="M-14 -62 C-38 -70 -66 -82 -84 -104 C-58 -108 -28 -102 -8 -86 Z M14 -62 C38 -70 66 -82 84 -104 C58 -108 28 -102 8 -86 Z"/>
+          <g id="cauda-pintas" style="fill: var(--baleia-manchas)">
+            <circle cx="-62" cy="-97" r="5"/><circle cx="-42" cy="-86" r="6"/><circle cx="-22" cy="-78" r="4"/>
+            <circle cx="62" cy="-97" r="5"/><circle cx="42" cy="-86" r="6"/><circle cx="22" cy="-78" r="4"/>
+          </g>
+          <g id="cauda-listras" style="fill: none; stroke: var(--baleia-manchas)" stroke-width="5" stroke-linecap="round" display="none">
+            <path d="M-60 -102 L-56 -92 M-42 -99 L-37 -81 M-24 -91 L-20 -72 M60 -102 L56 -92 M42 -99 L37 -81 M24 -91 L20 -72"/>
+          </g>
+          <g id="cauda-estrelas" style="fill: var(--baleia-manchas)" display="none">
+            <path d="M0 -9 L2.6 -3 L9 -2.8 L4 1.4 L5.6 7.6 L0 4 L-5.6 7.6 L-4 1.4 L-9 -2.8 L-2.6 -3 Z" transform="translate(-50 -93)"/>
+            <path d="M0 -9 L2.6 -3 L9 -2.8 L4 1.4 L5.6 7.6 L0 4 L-5.6 7.6 L-4 1.4 L-9 -2.8 L-2.6 -3 Z" transform="translate(-24 -80)"/>
+            <path d="M0 -9 L2.6 -3 L9 -2.8 L4 1.4 L5.6 7.6 L0 4 L-5.6 7.6 L-4 1.4 L-9 -2.8 L-2.6 -3 Z" transform="translate(24 -80)"/>
+            <path d="M0 -9 L2.6 -3 L9 -2.8 L4 1.4 L5.6 7.6 L0 4 L-5.6 7.6 L-4 1.4 L-9 -2.8 L-2.6 -3 Z" transform="translate(50 -93)"/>
+          </g>
+        </g>
+      </g>
+    </g>
+
+    <!-- Mar da frente, transparente: deixa a baleia "debaixo d'água" -->
+    <polygon class="onda" style="animation-delay: -2s" fill="#143F42" opacity=".6" points="-40,352 60,362 160,352 260,362 360,352 460,362 560,352 660,362 760,352 860,362 960,352 1040,362 1040,600 -40,600"/>
+
+    <g id="gotas" fill="#FAF7F0" aria-hidden="true"></g>
+    <!-- As bolhas entram aqui pelo JavaScript -->
+    <g id="bolhas"></g>
+  </svg>
+
+  <p id="letreiro" aria-hidden="true"></p>
+
+  <header>
+    <h1>O salto da jubarte</h1>
+    <p id="aviso" aria-live="polite">Monte a sua jubarte.</p>
+    <div id="acoes" class="acoes" hidden>
+      <button id="repetir" type="button">Saltar de novo</button>
+      <button id="montar" class="leve" type="button">Mudar a baleia</button>
+    </div>
+  </header>
+
+  <!-- Oficina: monte a sua jubarte -->
+  <dialog id="oficina" aria-labelledby="titulo-oficina">
+    <h2 id="titulo-oficina">Monte a sua jubarte</h2>
+    <svg class="espelho" viewBox="-175 -60 315 160" aria-hidden="true"><use href="#desenho"/></svg>
+    <form method="dialog">
+      <label>Nome
+        <input id="nome" maxlength="16" autocomplete="off" placeholder="Jubarte">
+      </label>
+      <div class="cores">
+        <label>Corpo <input id="corpo" type="color"></label>
+        <label>Barriga <input id="barriga" type="color"></label>
+        <label>Manchas <input id="cor-manchas" type="color"></label>
+      </div>
+      <label>Tipo de mancha
+        <select id="manchas">
+          <option value="pintas">Pintas</option>
+          <option value="listras">Listras</option>
+          <option value="estrelas">Estrelas</option>
+          <option value="nenhuma">Sem manchas</option>
+        </select>
+      </label>
+      <button type="submit">Soltar no mar</button>
+    </form>
+  </dialog>
+
+  <!-- Curiosidade -->
+  <dialog id="janela" aria-labelledby="titulo">
+    <h2 id="titulo"></h2>
+    <p id="texto"></p>
+    <p class="fonte">Fonte: <a id="fonte" target="_blank" rel="noopener"></a></p>
+    <button id="fechar" type="button">Fechar</button>
+  </dialog>
+
+  <script>
+    // ===== MUDE AQUI: as curiosidades. Cada salto mostra 6 delas =====
+    const curiosidades = [
+      {
+        bolha: "Tamanho", titulo: "Do tamanho de um ônibus (ou mais)",
+        texto: "Uma jubarte adulta pode chegar a cerca de 18 metros e 36 toneladas. E mesmo assim ela salta!",
+        fonte: "NOAA Fisheries", link: "https://www.fisheries.noaa.gov/species/humpback-whale",
+      },
+      {
+        bolha: "Canto", titulo: "Só os machos cantam",
+        texto: "O macho pode cantar por horas, e o som pode ser ouvido a cerca de 30 quilômetros de distância.",
+        fonte: "Florida Fish and Wildlife", link: "https://myfwc.com/wildlifehabitats/profiles/mammals/aquatic/humpback-whale/",
+      },
+      {
+        bolha: "Cauda", titulo: "A cauda é a impressão digital",
+        texto: "O desenho da cauda é único em cada jubarte. É assim que os cientistas reconhecem quem é quem.",
+        fonte: "Secrets of the Whales, National Geographic", link: "https://press.disneyplus.com/disney-plus/secrets-of-the-whales/102",
+      },
+      {
+        bolha: "Nadadeira", titulo: "Que braço comprido!",
+        texto: "As nadadeiras do lado do corpo podem chegar a quase 5 metros de comprimento.",
+        fonte: "National Geographic", link: "https://www.nationalgeographic.com/animals/mammals/facts/humpback-whale",
+      },
+      {
+        bolha: "Viagem", titulo: "Férias no Brasil",
+        texto: "Elas aparecem no Brasil a partir de junho e ficam até novembro. O pico é entre julho e outubro.",
+        fonte: "O Povo", link: "https://www.opovo.com.br/noticias/brasil/2026/11/02/temporada-das-baleias-jubarte-termina-com-menos-filhotes.html",
+      },
+      {
+        bolha: "Filhote", titulo: "Um bebê de uma tonelada e meia",
+        texto: "O filhote tem cerca de 4 metros e pesa mais ou menos uma tonelada e meia.",
+        fonte: "Correio 24 Horas", link: "https://www.correio24horas.com.br/noticia/nid/carnaval-no-mar-baleias-jubartes-agitam-o-oceano-na-festa-da-reproducao",
+      },
+      {
+        bolha: "Caçada", titulo: "Uma rede feita de bolhas",
+        texto: "Algumas jubartes sopram bolhas em círculo para cercar o krill, um bichinho parecido com camarão. Ele evita as bolhas e fica preso no meio.",
+        fonte: "NPR", link: "https://www.npr.org/2024/09/06/nx-s1-5087900/humpback-whales-krill-bubble-net-feeding",
+      },
+      {
+        bolha: "Cabeça", titulo: "Carocinhos com pelo",
+        texto: "Os caroços da cabeça têm mais ou menos o tamanho de uma bola de golfe, e cada um guarda a raiz de um pelo.",
+        fonte: "NOAA Fisheries", link: "https://webarchive.library.unt.edu/web/20170119003215/http://www.fisheries.noaa.gov/stories/2015/02/02_11_14humpback_fact_vs_fiction.html",
+      },
+      {
+        bolha: "Respiro", titulo: "Dois narizes no topo",
+        texto: "A jubarte respira por dois buracos, lado a lado, no alto da cabeça. Os golfinhos têm um só.",
+        fonte: "NOAA Fisheries", link: "https://webarchive.library.unt.edu/web/20170119003215/http://www.fisheries.noaa.gov/stories/2015/02/02_11_14humpback_fact_vs_fiction.html",
+      },
+      {
+        bolha: "Retorno", titulo: "Elas voltaram!",
+        texto: "A população que visita o Brasil passou de cerca de 1,5 mil para 35 mil baleias em três décadas.",
+        fonte: "Forbes Brasil", link: "https://forbes.com.br/geral/2026/11/populacao-de-baleias-jubarte-sobe-de-15-mil-para-35-mil-em-tres-decadas",
+      },
+      {
+        bolha: "Idade", titulo: "Vovó jubarte",
+        texto: "Uma jubarte pode viver cerca de 80 a 90 anos.",
+        fonte: "NOAA Fisheries", link: "https://www.fisheries.noaa.gov/species/humpback-whale",
+      },
+      {
+        bolha: "Manchas", titulo: "Cada uma do seu jeito",
+        texto: "A quantidade de branco nas nadadeiras, na barriga e embaixo da cauda muda de uma jubarte para outra.",
+        fonte: "NOAA Fisheries", link: "https://www.fisheries.noaa.gov/species/humpback-whale",
+      },
+    ];
+
+    // Onde cada bolha para (x, y)
+    const lugares = [[405, 430], [500, 420], [595, 430], [405, 530], [500, 520], [595, 530]];
+    const DURACAO = 5000; // tempo do salto, em milissegundos
+    const GAVETA = "minha-jubarte";
+
+    const pegar = (id) => document.getElementById(id);
+    const baleia = pegar("baleia");
+    const aviso = pegar("aviso");
+    const acoes = pegar("acoes");
+    const letreiro = pegar("letreiro");
+    const janela = pegar("janela");
+    const oficina = pegar("oficina");
+    const semAnimacao = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const esperar = (ms) => new Promise((pronto) => setTimeout(pronto, ms));
+
+    // Cria uma peça de desenho SVG
+    function criar(tipo, atributos, pai) {
+      const peca = document.createElementNS("http://www.w3.org/2000/svg", tipo);
+      for (const nome in atributos) peca.setAttribute(nome, atributos[nome]);
+      pai.append(peca);
+      return peca;
+    }
+
+    for (let i = 0; i < 70; i++) {
+      criar("rect", { x: Math.random() * 1000, y: Math.random() * 300, width: 2, height: 2 }, pegar("estrelas"));
+    }
+
+    // ===== Oficina: nome, cores e manchas =====
+    let minha = { nome: "", corpo: "#4A7A86", barriga: "#FAF7F0", corManchas: "#FFD56B", manchas: "pintas" };
+    let jaMontou = false;
+
+    // A baleia fica guardada só neste navegador (localStorage)
+    try {
+      const guardada = JSON.parse(localStorage.getItem(GAVETA));
+      if (guardada) { minha = { ...minha, ...guardada }; jaMontou = true; }
+    } catch { /* começa com a baleia padrão */ }
+
+    function pintar() {
+      const cores = document.documentElement.style;
+      cores.setProperty("--baleia-corpo", minha.corpo);
+      cores.setProperty("--baleia-barriga", minha.barriga);
+      cores.setProperty("--baleia-manchas", minha.corManchas);
+      for (const tipo of ["pintas", "listras", "estrelas"]) {
+        pegar(`manchas-${tipo}`).setAttribute("display", tipo === minha.manchas ? "inline" : "none");
+        pegar(`cauda-${tipo}`).setAttribute("display", tipo === minha.manchas ? "inline" : "none");
+      }
+    }
+
+    // Liga cada campo da oficina à parte da baleia que ele muda
+    const campos = { nome: "nome", corpo: "corpo", barriga: "barriga", "cor-manchas": "corManchas", manchas: "manchas" };
+    for (const id in campos) {
+      pegar(id).value = minha[campos[id]];
+      pegar(id).addEventListener("input", () => {
+        minha[campos[id]] = pegar(id).value;
+        pintar();
+      });
+    }
+
+    pegar("montar").addEventListener("click", () => oficina.showModal());
+
+    // Fechou a oficina: guarda a baleia e ela salta
+    oficina.addEventListener("close", () => {
+      try { localStorage.setItem(GAVETA, JSON.stringify(minha)); } catch { /* funciona sem guardar */ }
+      comecar();
+    });
+
+    // ===== Curiosidades =====
+    // Um monte embaralhado, como cartas: só repete depois que todas saíram
+    let monte = [];
+    function tirarCuriosidades() {
+      if (monte.length < lugares.length) {
+        monte = [...curiosidades];
+        for (let i = monte.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [monte[i], monte[j]] = [monte[j], monte[i]];
+        }
+      }
+      return monte.splice(0, lugares.length);
+    }
+
+    // Monta uma bolha para cada curiosidade deste salto
+    function montarBolhas() {
+      pegar("bolhas").replaceChildren();
+      return tirarCuriosidades().map((curiosidade, i) => {
+        const [x, y] = lugares[i];
+        const lugar = criar("g", { transform: `translate(${x} ${y})` }, pegar("bolhas"));
+        const bolha = criar("g", {
+          class: "bolha", role: "button", tabindex: "0",
+          "aria-label": `Curiosidade: ${curiosidade.bolha}`, style: "visibility: hidden",
+        }, lugar);
+        const dentro = criar("g", { class: "flutua", style: `animation-delay: -${i * 0.7}s` }, bolha);
+        criar("circle", { r: 38 }, dentro);
+        criar("path", { d: "M-26 -14 L-14 -26" }, dentro);
+        criar("text", { y: 4 }, dentro).textContent = curiosidade.bolha;
+
+        bolha.addEventListener("click", () => abrir(curiosidade, bolha));
+        bolha.addEventListener("keydown", (tecla) => {
+          if (tecla.key === "Enter" || tecla.key === " ") {
+            tecla.preventDefault();
+            abrir(curiosidade, bolha);
+          }
+        });
+        return { bolha, x, y };
+      });
+    }
+
+    // Abre a janela com a curiosidade
+    function abrir(curiosidade, bolha) {
+      bolha.classList.add("aberta");
+      pegar("titulo").textContent = curiosidade.titulo;
+      pegar("texto").textContent = curiosidade.texto;
+      pegar("fonte").textContent = curiosidade.fonte;
+      pegar("fonte").href = curiosidade.link;
+      janela.showModal();
+    }
+
+    pegar("fechar").addEventListener("click", () => janela.close());
+    janela.addEventListener("click", (clique) => {
+      if (clique.target === janela) janela.close(); // clicou fora da janela
+    });
+
+    // ===== O salto =====
+    // Transforma o caminho em quadros de animação.
+    // Quanto mais alto, mais devagar: igual a uma bola jogada para cima.
+    function calcularSalto() {
+      const caminho = pegar("caminho");
+      const total = caminho.getTotalLength();
+      const quadros = [];
+      let tempo = 0;
+      for (let i = 0; i <= 100; i++) {
+        const p = caminho.getPointAtLength(total * i / 100);
+        const antes = caminho.getPointAtLength(Math.max(0, total * i / 100 - 2));
+        const depois = caminho.getPointAtLength(Math.min(total, total * i / 100 + 2));
+        const giro = Math.atan2(depois.y - antes.y, depois.x - antes.x) * 180 / Math.PI;
+        if (i > 0) tempo += 1 / Math.sqrt(p.y - 190);
+        quadros.push({ x: p.x, y: p.y, giro, tempo });
+      }
+      return quadros.map((q) => ({ ...q, offset: Math.min(1, q.tempo / tempo) }));
+    }
+
+    // Espalha gotas a partir de um ponto do mar
+    function espirrar(x, quantas, forca) {
+      for (let i = 0; i < quantas; i++) {
+        const tamanho = 4 + Math.random() * 7;
+        const gota = criar("circle", { r: tamanho / 2 }, pegar("gotas"));
+        const lado = (Math.random() - 0.5) * forca * 1.6;
+        const altura = forca * (0.4 + Math.random() * 0.6);
+        gota.animate([
+          { transform: `translate(${x}px, 350px)`, easing: "ease-out" },
+          { transform: `translate(${x + lado / 2}px, ${350 - altura}px)`, easing: "ease-in" },
+          { transform: `translate(${x + lado}px, 365px)` },
+        ], { duration: 700 + Math.random() * 500, fill: "forwards" }).finished.then(() => gota.remove());
+      }
+    }
+
+    // Uma bolha sai do splash e vai para o lugar dela
+    function subir({ bolha, x, y }, splash) {
+      bolha.style.visibility = "visible";
+      return bolha.animate([
+        { transform: `translate(${splash - x}px, ${350 - y}px) scale(.1)` },
+        { transform: "translate(0, 0) scale(1.15)", offset: 0.8 },
+        { transform: "translate(0, 0) scale(1)" },
+      ], { duration: 900, easing: "ease-out" }).finished;
+    }
+
+    // A história inteira, do começo ao fim
+    async function comecar() {
+      const nome = minha.nome.trim() || "Jubarte";
+      const bolhas = montarBolhas();
+      acoes.hidden = true;
+      pegar("cauda").classList.remove("visivel");
+      aviso.textContent = "Fique de olho no mar...";
+      letreiro.textContent = `${nome}!`;
+
+      if (semAnimacao) {
+        baleia.style.transform = "translate(500px, 250px) rotate(-30deg)";
+        bolhas.forEach(({ bolha }) => { bolha.style.visibility = "visible"; });
+      } else {
+        const quadros = calcularSalto();
+        const noAr = quadros.filter((q) => q.y < 350);
+        const saida = noAr[0];
+        const queda = noAr[noAr.length - 1];
+
+        baleia.animate(
+          quadros.map((q) => ({ transform: `translate(${q.x}px, ${q.y}px) rotate(${q.giro}deg)`, offset: q.offset })),
+          { duration: DURACAO, fill: "forwards" }
+        );
+        await esperar(saida.offset * DURACAO);
+        espirrar(saida.x, 18, 90);
+        letreiro.classList.add("visivel");
+        await esperar((queda.offset - saida.offset) * DURACAO);
+        espirrar(queda.x, 60, 240);
+        await esperar(900);
+        letreiro.classList.remove("visivel");
+        await esperar(300);
+
+        pegar("cauda").classList.add("visivel");
+        const chegadas = [];
+        for (const item of bolhas) {
+          chegadas.push(subir(item, queda.x));
+          await esperar(180);
+        }
+        await Promise.all(chegadas);
+      }
+
+      aviso.textContent = `Curiosidades de ${nome}: clique em uma bolha.`;
+      acoes.hidden = false;
+    }
+
+    pegar("repetir").addEventListener("click", comecar);
+
+    pintar();
+    if (jaMontou) comecar();
+    else oficina.showModal();
+  </script>
+</body>
+</html>
